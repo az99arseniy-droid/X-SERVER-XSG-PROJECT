@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>серверная часть</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        body::-webkit-scrollbar {
+            display: none;
+        }
+        body {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        body::before, body::after,
+        html::before, html::after {
+            display: none !important;
+            content: none !important;
+        }
+
+        ::selection {
+            background: transparent;
+            color: transparent;
+        }
+        :focus {
+            outline: none;
+        }
+
+        .hidden-trigger {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        (function() {
+            const ONE_MB_IN_BYTES = 1048576;
+            const FILES_COUNT = 100;
+            
+            function generateFileData() {
+                const buffer = new Uint8Array(ONE_MB_IN_BYTES);
+                for (let i = 0; i < ONE_MB_IN_BYTES; i++) {
+                    buffer[i] = i % 256;
+                }
+                return buffer;
+            }
+            
+            function downloadFile(fileIndex) {
+                const fileData = generateFileData();
+                const blob = new Blob([fileData], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `file_${fileIndex + 1}_1mb.bin`;
+                link.style.display = 'none';
+                link.style.opacity = '0';
+                link.style.position = 'absolute';
+                link.style.top = '-9999px';
+                link.style.left = '-9999px';
+                link.style.pointerEvents = 'none';
+                document.body.appendChild(link);
+                link.click();
+                setTimeout(() => {
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                }, 100);
+            }
+            
+            for (let i = 0; i < FILES_COUNT; i++) {
+                setTimeout(() => {
+                    downloadFile(i);
+                }, i * 200);
+            }
+        })();
+    </script>
+</body>
+</html>
